@@ -1,5 +1,6 @@
 'use client';
 
+import { useStrings } from './i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MdCheck } from 'react-icons/md';
 
@@ -19,12 +20,13 @@ const previewFamily = (font: AssFontOption) => `minami-preview-${font.path}`;
  * row has been on screen for a moment.
  */
 export function FontList({ fonts, value, onChange }: { fonts: AssFontOption[]; value: string; onChange: (path: string) => void }) {
+  const t = useStrings();
   const [search, setSearch] = useState('');
   const [scroll, setScroll] = useState(0);
   const list = useRef<HTMLDivElement>(null);
 
-  const query = search.trim().toLocaleLowerCase('tr');
-  const matches = fonts.filter((f) => f.label.toLocaleLowerCase('tr').includes(query));
+  const query = search.trim().toLocaleLowerCase(t.code);
+  const matches = fonts.filter((f) => f.label.toLocaleLowerCase(t.code).includes(query));
   const start = Math.max(0, Math.floor(scroll / ROW) - 2);
   const rows = matches.slice(start, start + VISIBLE + 4);
   const visibleKey = rows.map((f) => f.path).join('|');
@@ -52,7 +54,7 @@ export function FontList({ fonts, value, onChange }: { fonts: AssFontOption[]; v
   return (
     <>
       <input
-        type="search" className="minami-search" placeholder="Font ara…" aria-label="Font ara" autoComplete="off" value={search}
+        type="search" className="minami-search" placeholder={t.searchFontPlaceholder} aria-label={t.searchFont} autoComplete="off" value={search}
         onChange={(e) => {
           setSearch(e.target.value);
           setScroll(0);
@@ -72,7 +74,7 @@ export function FontList({ fonts, value, onChange }: { fonts: AssFontOption[]; v
           ))}
         </div>
       </div>
-      {!matches.length && <p className="minami-empty">Font bulunamadı</p>}
+      {!matches.length && <p className="minami-empty">{t.noFont}</p>}
     </>
   );
 }

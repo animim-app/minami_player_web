@@ -1,5 +1,6 @@
 'use client';
 
+import { useStrings } from './i18n';
 import IconButton, { type IconButtonProps } from '@mui/material/IconButton';
 import Slider from '@mui/material/Slider';
 import {
@@ -60,16 +61,17 @@ function SeekBar({ previewUrl, cors }: { previewUrl?: string; cors: boolean }) {
 }
 
 function Volume() {
+  const t = useStrings();
   const volume = usePlayer(selectVolume);
   if (!volume) return null;
   const off = volume.muted || volume.volume === 0;
   return (
     <div className="minami-volume">
-      <Button aria-label={off ? 'Sesi aç' : 'Sesi kapat'} onClick={() => volume.setMuted(!volume.muted)}>
+      <Button aria-label={off ? t.unmute : t.mute} onClick={() => volume.setMuted(!volume.muted)}>
         {off ? <MdVolumeOff /> : <MdVolumeUp />}
       </Button>
       <Slider
-        className="minami-volume-slider" size="small" aria-label="Ses düzeyi" min={0} max={1} step={0.05}
+        className="minami-volume-slider" size="small" aria-label={t.volumeLevel} min={0} max={1} step={0.05}
         value={off ? 0 : volume.volume}
         onChange={(_, value) => {
           volume.setMuted(value === 0);
@@ -122,6 +124,7 @@ export function PlayerControls({
   onWatchParty?: () => void;
   onScreenshot: () => void;
 }) {
+  const t = useStrings();
   const fullscreen = usePlayer(selectFullscreen)?.isFullscreen ?? false;
   const started = usePlayer(selectPlayback)?.started ?? false;
   const duration = usePlayer(selectTime)?.duration ?? 0;
@@ -179,8 +182,8 @@ export function PlayerControls({
               {app && !narrow && <Volume />}
             </div>
             <div className="minami-group">
-              {party && <Button aria-label="Watch Party" onClick={party}><MdGroups /></Button>}
-              {(!app || fullscreen) && <Button aria-label="Ekran görüntüsü al" onClick={onScreenshot}><MdCameraAlt /></Button>}
+              {party && <Button aria-label={t.watchParty} onClick={party}><MdGroups /></Button>}
+              {(!app || fullscreen) && <Button aria-label={t.screenshot} onClick={onScreenshot}><MdCameraAlt /></Button>}
               {settings}
               {!fullscreen && pip}
               <Fullscreen />

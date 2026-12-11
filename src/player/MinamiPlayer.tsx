@@ -1,5 +1,6 @@
 'use client';
 
+import { type Locale, STRINGS, StringsContext, useStrings } from './i18n';
 import { selectFullscreen, selectPlayback, useCreateTextTrack, usePlayer } from '@videojs/react';
 import { I18nProvider } from '@videojs/react/i18n';
 import '@videojs/react/i18n/locales/tr/register';
@@ -17,7 +18,7 @@ import { VolumeIndicator } from '../videojs/ui/volume-indicator';
 import '../videojs/styles/indicators.css';
 import { ContextMenu } from './ContextMenu';
 import { PlayerInput } from './Input';
-import { MimiLight } from './MimiLight';
+import { AmbientLight } from './AmbientLight';
 import { Loading, PlayFlash, stopTaps, ThemeCard, useFaded, type ThemeSong } from './Overlays';
 import { type EpisodeInfo, PlayerControls, StartButton } from './PlayerControls';
 import { type PlayerPrefs, SettingsMenu } from './SettingsMenu';
@@ -46,6 +47,8 @@ export interface DanmakuComment {
 
 export interface MinamiPlayerProps {
   src: string;
+  /** Language of the interface; English by default. */
+  locale?: Locale;
   assUrl?: string;
   introUrl?: string;
   /** Seconds. */
@@ -79,15 +82,16 @@ export interface MinamiPlayerProps {
 
 /** Splits the seek bar at the opening and ending; "♪" marks the theme-song parts. */
 function Chapters({ opening, ending }: Pick<MinamiPlayerProps, 'opening' | 'ending'>) {
+  const t = useStrings();
   const cues = useMemo(
     () =>
       [
-        { range: opening, text: '♪ Açılış' },
-        { range: ending, text: '♪ Kapanış' },
+        { range: opening, text: `♪ ${t.openingChapter}` },
+        { range: ending, text: `♪ ${t.endingChapter}` },
       ]
         .filter(({ range }) => range && range[1] > range[0])
         .map(({ range, text }) => ({ startTime: range![0], endTime: range![1], text })),
-    [opening, ending],
+    [opening, ending, t],
   );
   useCreateTextTrack({ kind: 'chapters', cues });
   return null;
@@ -121,7 +125,8 @@ function IntroStart() {
 }
 
 export default function MinamiPlayer(props: MinamiPlayerProps) {
-  const { src, assUrl, introUrl, opening, ending, comments } = props;
+  const { src, assUrl, introUrl, opening, ending, comments, locale = 'en' } = props;
+  const t = STRINGS[locale];
   const [intro, setIntro] = useState(Boolean(introUrl));
   const hadIntro = useRef(Boolean(introUrl));
   const introDone = useRef(props.onIntroDone);
@@ -138,7 +143,7 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
   const [time, setTime] = useState(0);
   const [subtitle, setSubtitle] = useState<SubtitlePrefs>(DEFAULT_PREFS);
   const [player, setPlayer] = useState<PlayerPrefs>({
-    mimiLight: true, autoSkip: false, autoFullscreen: false, danmaku: true, ratio: 'default', flip: 'normal', ...props.prefs,
+    ambientLight: true, autoSkip: false, autoFullscreen: false, danmaku: true, ratio: 'default', flip: 'normal', ...props.prefs,
   });
   const changePlayer = (patch: Partial<PlayerPrefs>) => {
     setPlayer((s) => ({ ...s, ...patch }));
@@ -243,13 +248,13 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
       link.download = `minami-${Math.floor(video.currentTime)}.png`;
       link.click();
     } catch {
-      setNotice('Bu video kaynağı ekran görüntüsüne izin vermiyor');
+      setNotice(t.screenshotBlocked);
     }
   };
 
   const segment = !intro && [
-    { range: opening, label: 'Jenerik Atla', song: props.themes?.opening },
-    { range: ending, label: 'Ending Atla', song: props.themes?.ending },
+    { range: opening, label: t.skipOpening, song: props.themes?.opening },
+    { range: ending, label: t.skipEnding, song: props.themes?.ending },
   ].find(({ range }) => range && range[1] > range[0] && time >= range[0] && time < range[1] - 1);
 
   const skipFaded = useFaded(segment ? segment.label : '');
@@ -290,9 +295,10 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
 
   return (
     <div className="minami-videojs" ref={setRoot}>
-      {player.mimiLight && !intro && <MimiLight video={video} />}
+      {player.ambientLight && !intro && <AmbientLight video={video} />}
       <VideoPlayer>
-        <I18nProvider locale="tr">
+        <StringsContext.Provider value={t}>
+        <I18nProvider locale={locale}>
           <Container className="video-skin minami-skin" data-theme="neutral" data-preset="video" data-ratio={player.ratio} data-flip={player.flip}>
             {hls ? <HlsJsVideo key={String(cors)} {...mediaProps} /> : <Video key={String(cors)} {...mediaProps} />}
             {!intro && <Chapters opening={opening} ending={ending} />}
@@ -304,7 +310,7 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
               <>
                 <IntroStart />
                 <button type="button" className="minami-intro-skip" ref={stopTaps} onClick={endIntro}>
-                  İntroyu Atla <MdSkipNext />
+                  {t.skipIntro} <MdSkipNext />
                 </button>
               </>
             ) : (
@@ -339,7 +345,7 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
                 assUrl && !intro
                   ? () => {
                       changeSubtitle({ visible: !subtitle.visible });
-                      setNotice(subtitle.visible ? 'Altyazı kapatıldı' : 'Altyazı açıldı');
+                      setNotice(subtitle.visible ? t.subtitlesOff : t.subtitlesOn);
                     }
                   : undefined
               }
@@ -365,9 +371,10 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
             )}
             {song && song !== closedTheme && <ThemeCard song={song} onClose={() => setClosedTheme(song)} />}
             {partyOpen && !intro && props.watchParty && <WatchPanel party={props.watchParty} onClose={() => setPartyOpen(false)} />}
-            {(shownError || notice) && <p className={shownError ? 'minami-error' : 'minami-error minami-notice'}>{shownError || notice}</p>}
+            {(shownError || notice) && <p className={shownError ? 'minami-error' : 'minami-error minami-notice'}>{shownError ? `${t.subtitleFailed} (${shownError})` : notice}</p>}
           </Container>
         </I18nProvider>
+        </StringsContext.Provider>
       </VideoPlayer>
     </div>
   );

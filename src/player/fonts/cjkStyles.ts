@@ -1,6 +1,19 @@
-import { matchesEmbedded } from './fontReport';
 import { analyzeAssFonts } from './assAnalysis';
 import { normalizeFamily } from './normalize';
+
+/** "Arial_0.ttf" -> "arial" ; used only to match [Fonts] file names against family names. */
+function embeddedStem(fileName: string): string {
+  return normalizeFamily(fileName.replace(/\.[a-z0-9]+$/i, '').replace(/[_\- ]\d+$/, ''));
+}
+
+function matchesEmbedded(family: string, embedded: string[]): boolean {
+  const wanted = normalizeFamily(family);
+  if (!wanted) return false;
+  return embedded.some((file) => {
+    const stem = embeddedStem(file);
+    return !!stem && (stem === wanted || stem.includes(wanted) || wanted.includes(stem));
+  });
+}
 
 /**
  * CJK fallback for ASS subtitles, without overriding what the subtitle author chose.
@@ -8,9 +21,9 @@ import { normalizeFamily } from './normalize';
  * Latin fonts have no Japanese glyphs, so lines with kana/kanji set in such a font would render as
  * boxes. The old behaviour rewrote EVERY font on a line containing CJK text, destroying deliberate
  * choices (karaoke fonts, signs). Now a font is replaced only when it cannot show the text:
- *   - the font is on the CDN AND its glyph set covers CJK  -> kept
+ *   - the font is configured AND marked as covering CJK    -> kept
  *   - the script embeds the font itself                    -> kept
- *   - anything else (missing from the CDN, or no CJK glyphs) -> replaced by the CJK fallback
+ *   - anything else (not configured, or no CJK glyphs)       -> replaced by the CJK fallback
  * Pure and dependency-free.
  */
 
@@ -21,7 +34,7 @@ export const isCjkText = (text: string): boolean => CJK_REGEX.test(text);
 export interface ResolvedFontLike {
   requestedFamily: string;
   status?: 'found' | 'missing' | 'fallback' | string;
-  /** Whether the matched CDN font has CJK/kana glyphs (from the font registry). */
+  /** Whether the matched font has CJK/kana glyphs. */
   coversCjk?: boolean;
 }
 

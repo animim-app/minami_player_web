@@ -1,9 +1,10 @@
 'use client';
 
+import { useStrings } from './i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { stopTaps } from './Overlays';
-import { FLIPS, type PlayerPrefs, RATIOS } from './SettingsMenu';
+import { flips, type PlayerPrefs, ratios } from './SettingsMenu';
 
 const SPEEDS = [0.5, 0.8, 1, 1.3, 1.5, 2];
 
@@ -76,6 +77,7 @@ function useDownloadSpeed(video: HTMLVideoElement) {
 
 /** Live playback numbers, in the manner of YouTube's "stats for nerds". */
 function Stats({ video, quality, onClose }: { video: HTMLVideoElement; quality?: string; onClose: () => void }) {
+  const t = useStrings();
   const [, tick] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => tick((n) => n + 1), 500);
@@ -93,24 +95,24 @@ function Stats({ video, quality, onClose }: { video: HTMLVideoElement; quality?:
 
   return (
     <div className="minami-stats" ref={stopTaps}>
-      <button type="button" className="minami-stats-close" onClick={onClose} aria-label="Video bilgisini kapat">[X]</button>
+      <button type="button" className="minami-stats-close" onClick={onClose} aria-label={t.closeVideoInfo}>[X]</button>
       <dl>
-        <dt>Görüntü / Kare</dt>
-        <dd><span>{video.clientWidth}x{video.clientHeight} / {frames ? `${frames.totalVideoFrames} karede ${frames.droppedVideoFrames} düşen` : '—'}</span></dd>
-        <dt>Çözünürlük</dt>
+        <dt>{t.displayFrames}</dt>
+        <dd><span>{video.clientWidth}x{video.clientHeight} / {frames ? t.frames(frames.totalVideoFrames, frames.droppedVideoFrames) : '—'}</span></dd>
+        <dt>{t.resolution}</dt>
         <dd><span>{video.videoWidth}x{video.videoHeight}{quality ? ` (${quality})` : ''}</span></dd>
-        <dt>Ses / Hız</dt>
-        <dd><span>{video.muted ? 'Sessiz' : `%${Math.round(video.volume * 100)}`} / {video.playbackRate}x</span></dd>
-        <dt>Konum</dt>
-        <dd><span>{video.currentTime.toFixed(2)} / {(video.duration || 0).toFixed(2)} sn</span></dd>
-        <dt>Tampon</dt>
-        <dd><Meter value={buffer} max={60} color="#ffb74d" /><span>{buffer.toFixed(2)} sn</span></dd>
-        <dt>Ağ etkinliği (tahmini)</dt>
+        <dt>{t.volumeSpeed}</dt>
+        <dd><span>{video.muted ? t.muted : t.percent(Math.round(video.volume * 100))} / {video.playbackRate}x</span></dd>
+        <dt>{t.position}</dt>
+        <dd><span>{video.currentTime.toFixed(2)} / {(video.duration || 0).toFixed(2)} {t.secondsShort}</span></dd>
+        <dt>{t.buffer}</dt>
+        <dd><Meter value={buffer} max={60} color="#ffb74d" /><span>{buffer.toFixed(2)} {t.secondsShort}</span></dd>
+        <dt>{t.network}</dt>
         <dd>
           {speed === null ? <span>—</span> : <><Meter value={speed} max={50} color="#4db6ac" /><span>{speed.toFixed(1)} Mbps</span></>}
         </dd>
-        <dt>Tarih</dt>
-        <dd><span>{new Date().toLocaleString('tr-TR')}</span></dd>
+        <dt>{t.date}</dt>
+        <dd><span>{new Date().toLocaleString(t.code)}</span></dd>
       </dl>
     </div>
   );
@@ -118,6 +120,7 @@ function Stats({ video, quality, onClose }: { video: HTMLVideoElement; quality?:
 
 /** The right-click menu: ratio, flip, video info. */
 export function ContextMenu({ root, video, ratio, flip, onPlayer, quality }: Props) {
+  const t = useStrings();
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [stats, setStats] = useState(false);
   const [, setRate] = useState(1);
@@ -166,19 +169,19 @@ export function ContextMenu({ root, video, ratio, flip, onPlayer, quality }: Pro
   return (
     <>
       {at && video && (
-        <div ref={(element) => { menu.current = element; stopTaps(element); }} className="minami-context" aria-label="Oynatıcı menüsü">
+        <div ref={(element) => { menu.current = element; stopTaps(element); }} className="minami-context" aria-label={t.playerMenu}>
           <Line
-            label="Oynatma Hızı" value={video.playbackRate} options={SPEEDS.map((s) => [s, s === 1 ? 'Normal' : String(s)] as const)}
+            label={t.playbackSpeed} value={video.playbackRate} options={SPEEDS.map((s) => [s, s === 1 ? 'Normal' : String(s)] as const)}
             onChange={(speed) => {
               video.defaultPlaybackRate = speed;
               video.playbackRate = speed;
               setRate(speed);
             }}
           />
-          <Line label="Görüntü Oranı" value={ratio} options={RATIOS} onChange={(value) => onPlayer({ ratio: value })} />
-          <Line label="Görüntüyü Çevir" value={flip} options={FLIPS} onChange={(value) => onPlayer({ flip: value })} />
-          <button type="button" className="minami-context-item" onClick={() => { setStats(true); setAt(null); }}>Video Bilgisi</button>
-          <button type="button" className="minami-context-item" onClick={() => setAt(null)}>Kapat</button>
+          <Line label={t.aspectRatio} value={ratio} options={ratios(t)} onChange={(value) => onPlayer({ ratio: value })} />
+          <Line label={t.flip} value={flip} options={flips(t)} onChange={(value) => onPlayer({ flip: value })} />
+          <button type="button" className="minami-context-item" onClick={() => { setStats(true); setAt(null); }}>{t.videoInfo}</button>
+          <button type="button" className="minami-context-item" onClick={() => setAt(null)}>{t.close}</button>
         </div>
       )}
       {stats && video && <Stats video={video} quality={quality} onClose={() => setStats(false)} />}

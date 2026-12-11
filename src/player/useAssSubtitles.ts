@@ -38,7 +38,7 @@ function loadText(url: string) {
   let text = texts.get(key);
   if (!text) {
     text = fetch(url).then((response) => {
-      if (!response.ok) throw new Error(`Altyazı indirilemedi (HTTP ${response.status})`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.text();
     });
     texts.set(key, text);

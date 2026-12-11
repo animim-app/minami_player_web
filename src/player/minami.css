@@ -31,13 +31,13 @@
    not change when the skin's layout does. */
 .minami-videojs .media-skin .JASSUB { position: absolute !important; inset: 0; pointer-events: none; }
 
-/* MiMiLight colours the page, not the player; see MimiLight.tsx. */
-.minami-mimilight-overlay { position: fixed; inset: 0; z-index: 0; opacity: 0.78; pointer-events: none; }
-html.minami-mimilight-active {
-  background-color: #080a0e !important; background-image: var(--minami-mimilight-bg) !important;
+/* Ambient light colours the page, not the player; see MimiLight.tsx. */
+.minami-ambient-overlay { position: fixed; inset: 0; z-index: 0; opacity: 0.78; pointer-events: none; }
+html.minami-ambient-active {
+  background-color: #080a0e !important; background-image: var(--minami-ambient-bg) !important;
   background-attachment: fixed !important; background-size: cover !important; transition: background-image 180ms linear;
 }
-body.minami-mimilight-active { background: transparent !important; }
+body.minami-ambient-active { background: transparent !important; }
 
 /* ---- Controls ---- */
 .minami-controls, .minami-backdrop, .minami-controls-content { position: absolute; inset: 0; }

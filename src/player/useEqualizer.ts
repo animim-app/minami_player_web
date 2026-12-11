@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from 'react';
 export const EQ_BANDS = [60, 170, 310, 600, 1000, 3000, 6000, 12000];
 
 export const EQ_PRESETS = [
-  { id: 'flat', label: 'Varsayılan', preamp: 0, bands: [0, 0, 0, 0, 0, 0, 0, 0] },
-  { id: 'bass-boost', label: 'Aksiyon', preamp: -1, bands: [5, 4, 3, 1, 0, -1, -2, -3] },
-  { id: 'vocal', label: 'Diyalog odaklı', preamp: 0, bands: [-3, -1, 0, 2, 4, 3, 1, -1] },
-  { id: 'treble-boost', label: 'Tiz', preamp: 0, bands: [-4, -2, -1, 0, 1, 3, 5, 6] },
-  { id: 'cinema', label: 'Sinema', preamp: 1, bands: [3, 2, 1, 0, 1, 3, 4, 3] },
+  { id: 'flat', preamp: 0, bands: [0, 0, 0, 0, 0, 0, 0, 0] },
+  { id: 'bass-boost', preamp: -1, bands: [5, 4, 3, 1, 0, -1, -2, -3] },
+  { id: 'vocal', preamp: 0, bands: [-3, -1, 0, 2, 4, 3, 1, -1] },
+  { id: 'treble-boost', preamp: 0, bands: [-4, -2, -1, 0, 1, 3, 5, 6] },
+  { id: 'cinema', preamp: 1, bands: [3, 2, 1, 0, 1, 3, 4, 3] },
 ];
 
 const STORAGE_KEY = 'minami_audio_eq_v1';

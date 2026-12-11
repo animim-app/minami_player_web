@@ -1,5 +1,6 @@
 'use client';
 
+import { useStrings } from './i18n';
 import { Gesture, Hotkey, useDoubleTapGesture } from '@videojs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MdPlayArrow } from 'react-icons/md';
@@ -152,6 +153,7 @@ export function PlayerInput({ intro, root, video, onToggleSubtitles }: {
     return () => document.removeEventListener('keydown', keydown);
   }, []);
 
+  const t = useStrings();
   const boosting = useHoldBoost(root, video, !intro);
   const { ripple, seek, clear } = useStepSeek(video, !intro);
   useDoubleTapGesture(() => seek('left'), { region: 'left', disabled: intro });
@@ -177,13 +179,13 @@ export function PlayerInput({ intro, root, video, onToggleSubtitles }: {
       {ripple && (
         <div key={ripple.id} className={`minami-seek-ripple minami-seek-ripple-${ripple.side}`} role="status" onAnimationEnd={(e) => e.target === e.currentTarget && clear()}>
           <Chevrons />
-          <span>{ripple.seconds} saniye {ripple.side === 'left' ? 'geri' : 'ileri'}</span>
+          <span>{t.seeked(ripple.seconds, ripple.side === 'left')}</span>
         </div>
       )}
       {boosting && (
         <div className="minami-boost" role="status">
           <Chevrons />
-          <span>2x hızda oynatılıyor</span>
+          <span>{t.boost}</span>
         </div>
       )}
     </>

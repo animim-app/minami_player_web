@@ -1,5 +1,6 @@
 'use client';
 
+import { type Strings, useStrings } from './i18n';
 import IconButton, { type IconButtonProps } from '@mui/material/IconButton';
 import { Menu } from '@videojs/react';
 import { type ReactNode, useState } from 'react';
@@ -24,7 +25,7 @@ import { Row } from './MenuRow';
 import type { SubtitlePrefs } from './useAssSubtitles';
 
 export interface PlayerPrefs {
-  mimiLight: boolean;
+  ambientLight: boolean;
   autoSkip: boolean;
   autoFullscreen: boolean;
   danmaku: boolean;
@@ -32,8 +33,8 @@ export interface PlayerPrefs {
   flip: 'normal' | 'horizontal' | 'vertical';
 }
 
-export const RATIOS = [['default', 'Varsayılan'], ['4:3', '4:3'], ['16:9', '16:9']] as const;
-export const FLIPS = [['normal', 'Normal'], ['horizontal', 'Yatay'], ['vertical', 'Dikey']] as const;
+export const ratios = (t: Strings) => [['default', t.ratioDefault], ['4:3', '4:3'], ['16:9', '16:9']] as const;
+export const flips = (t: Strings) => [['normal', t.flipNormal], ['horizontal', t.flipHorizontal], ['vertical', t.flipVertical]] as const;
 const SIZES = [0.8, 0.9, 1, 1.1, 1.2];
 const SPACINGS = [-1, 0, 1, 2, 3];
 const LINES = [1, 1.2, 1.4, 1.6];
@@ -97,10 +98,11 @@ function Toggle({ label, icon, checked, disabled, onChange }: {
 }
 
 type Rgb = SubtitlePrefs['textColor'];
-const CHANNELS = [['r', 'Kırmızı', '#ff5252'], ['g', 'Yeşil', '#4caf50'], ['b', 'Mavi', '#2196f3']] as const;
+const CHANNELS = [['r', 'red', '#ff5252'], ['g', 'green', '#4caf50'], ['b', 'blue', '#2196f3']] as const;
 
 /** The colour picker: a tab each for the text and the outline, one slider per channel. */
 function ColorPicker({ prefs, onChange }: { prefs: SubtitlePrefs; onChange: (patch: Partial<SubtitlePrefs>) => void }) {
+  const t = useStrings();
   const [tab, setTab] = useState<'textColor' | 'outlineColor'>('textColor');
   const color: Rgb = prefs[tab];
   const rgb = `rgb(${color.r}, ${color.g}, ${color.b})`;
@@ -108,14 +110,14 @@ function ColorPicker({ prefs, onChange }: { prefs: SubtitlePrefs; onChange: (pat
   return (
     <div className="minami-picker">
       <div className="minami-tabs">
-        {([['textColor', 'Yazı'], ['outlineColor', 'Kontür']] as const).map(([key, label]) => (
+        {([['textColor', t.textColor], ['outlineColor', t.outlineColor]] as const).map(([key, label]) => (
           <button key={key} type="button" className="minami-tab" aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>
         ))}
       </div>
       <div className="minami-swatch" style={{ background: rgb, color: color.r + color.g + color.b > 380 ? '#000' : '#fff' }}>{rgb}</div>
       {CHANNELS.map(([channel, label, tint]) => (
         <label key={channel} className="minami-band">
-          <span>{label}</span>
+          <span>{t[label]}</span>
           <input
             type="range" min={0} max={255} value={color[channel]} style={{ accentColor: tint }}
             onChange={(e) => onChange({ [tab]: { ...color, [channel]: Number(e.target.value) } })}
@@ -136,27 +138,28 @@ interface Page {
   select?: (value: string) => void;
 }
 
-// The entries of "Altyazı Ayarları" (subtitle settings).
+// The subtitle settings.
 function SubtitleMenu({ prefs, onChange, fonts }: {
   prefs: SubtitlePrefs; onChange: (patch: Partial<SubtitlePrefs>) => void; fonts: AssFontOption[];
 }) {
+  const t = useStrings();
   // The theme's menu only nests one level, so each setting is a page inside this one submenu.
   const [open, setOpen] = useState<string | null>(null);
   const unique = fonts.filter((f, i) => fonts.findIndex((o) => o.label.toLowerCase() === f.label.toLowerCase()) === i);
 
   const pages: Page[] = [
-    { id: 'font', label: 'Font', hint: fonts.find((f) => f.path === prefs.fontPath)?.label ?? '' },
-    { id: 'size', label: 'Boyut', value: String(prefs.fontScale), options: SIZES.map((v) => [String(v), `${Math.round(v * 100)}%`] as const), select: (v) => onChange({ fontScale: Number(v) }) },
-    { id: 'spacing', label: 'Harf Aralığı', value: String(prefs.letterSpacing), options: SPACINGS.map((v) => [String(v), `${v}px`] as const), select: (v) => onChange({ letterSpacing: Number(v) }) },
-    { id: 'line', label: 'Satır Aralığı', value: String(prefs.lineHeight), options: LINES.map((v) => [String(v), String(v)] as const), select: (v) => onChange({ lineHeight: Number(v) }) },
-    { id: 'outline', label: 'Kontür', hint: `${prefs.outlinePx}px` },
-    { id: 'shadow', label: 'Gölge', value: prefs.backgroundBox ? 'on' : 'off', options: [['off', 'Kapalı'], ['on', 'Açık']], select: (v) => onChange({ backgroundBox: v === 'on' }) },
-    { id: 'color', label: 'Renk' },
+    { id: 'font', label: t.font, hint: fonts.find((f) => f.path === prefs.fontPath)?.label ?? '' },
+    { id: 'size', label: t.size, value: String(prefs.fontScale), options: SIZES.map((v) => [String(v), `${Math.round(v * 100)}%`] as const), select: (v) => onChange({ fontScale: Number(v) }) },
+    { id: 'spacing', label: t.letterSpacing, value: String(prefs.letterSpacing), options: SPACINGS.map((v) => [String(v), `${v}px`] as const), select: (v) => onChange({ letterSpacing: Number(v) }) },
+    { id: 'line', label: t.lineSpacing, value: String(prefs.lineHeight), options: LINES.map((v) => [String(v), String(v)] as const), select: (v) => onChange({ lineHeight: Number(v) }) },
+    { id: 'outline', label: t.outline, hint: `${prefs.outlinePx}px` },
+    { id: 'shadow', label: t.shadow, value: prefs.backgroundBox ? 'on' : 'off', options: [['off', t.off], ['on', t.on]], select: (v) => onChange({ backgroundBox: v === 'on' }) },
+    { id: 'color', label: t.color },
   ];
   const page = pages.find((p) => p.id === open);
 
   return (
-    <Sub label="Altyazı Ayarları" icon={<MdSubtitles />} value="Düzenle" header={!page} onOpenChange={() => setOpen(null)}>
+    <Sub label={t.subtitleSettings} icon={<MdSubtitles />} value={t.edit} header={!page} onOpenChange={() => setOpen(null)}>
       {page ? (
         <>
           <Row className="media-menu-back-item" onClick={() => setOpen(null)}>
@@ -166,7 +169,7 @@ function SubtitleMenu({ prefs, onChange, fonts }: {
           <Menu.Separator className="media-menu-separator" />
           {page.id === 'outline' && (
             <label className="minami-band">
-              <span>Kalınlık</span>
+              <span>{t.thickness}</span>
               <input
                 type="range" min={0} max={MAX_OUTLINE} step={1} value={prefs.outlinePx} aria-valuetext={`${prefs.outlinePx} px`}
                 onChange={(e) => onChange({ outlinePx: Number(e.target.value) })}
@@ -184,8 +187,8 @@ function SubtitleMenu({ prefs, onChange, fonts }: {
         </>
       ) : (
         <>
-          <Toggle label="Altyazıyı Göster" checked={prefs.visible} onChange={(visible) => onChange({ visible })} />
-          <Toggle label="Varsayılan Stil" checked={prefs.useEmbeddedAssStyle} onChange={(useEmbeddedAssStyle) => onChange({ useEmbeddedAssStyle })} />
+          <Toggle label={t.showSubtitles} checked={prefs.visible} onChange={(visible) => onChange({ visible })} />
+          <Toggle label={t.embeddedStyle} checked={prefs.useEmbeddedAssStyle} onChange={(useEmbeddedAssStyle) => onChange({ useEmbeddedAssStyle })} />
           {/* The style options only exist while the file's own style is off. */}
           {!prefs.useEmbeddedAssStyle && pages.map((p) => (
             <Row key={p.id} className="media-menu-trigger-item" onClick={() => setOpen(p.id)}>
@@ -203,19 +206,19 @@ function SubtitleMenu({ prefs, onChange, fonts }: {
 }
 
 function EqualizerMenu({ eq }: { eq: Equalizer }) {
-  const preset = EQ_PRESETS.find((p) => p.id === eq.state.preset);
+  const t = useStrings();
   const bands = [{ key: 'preamp', label: 'Preamp', value: eq.state.preamp, min: -12, max: 3 }, ...EQ_BANDS.map((hz, i) => ({
     key: String(i), label: hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`, value: eq.state.bands[i], min: -6, max: 6,
   }))];
 
   return (
-    <Sub label="Ekolayzer" icon={<MdEqualizer />} value={eq.state.enabled ? preset?.label ?? 'Özel' : 'Kapalı'}>
-      {eq.blocked && <p className="minami-empty">Bu video kaynağı ekolayzere izin vermiyor.</p>}
-      <Toggle label="Açık" checked={eq.state.enabled} onChange={eq.setEnabled} />
+    <Sub label={t.equalizer} icon={<MdEqualizer />} value={eq.state.enabled ? t.eqPresets[eq.state.preset] ?? t.custom : t.off}>
+      {eq.blocked && <p className="minami-empty">{t.equalizerBlocked}</p>}
+      <Toggle label={t.enabled} checked={eq.state.enabled} onChange={eq.setEnabled} />
       {/* Checkbox items, not radio ones: choosing a radio item closes the submenu and the bands are still being tuned. */}
       {EQ_PRESETS.map((p) => (
         <Menu.CheckboxItem key={p.id} className="media-menu-radio-item minami-option" checked={p.id === eq.state.preset} onCheckedChange={() => eq.setPreset(p.id)}>
-          <span>{p.label}</span>
+          <span>{t.eqPresets[p.id]}</span>
         </Menu.CheckboxItem>
       ))}
       <Menu.Separator className="media-menu-separator" />
@@ -247,11 +250,12 @@ export function SettingsMenu({ hasSubtitles, subtitle, onSubtitle, player, onPla
   fonts: AssFontOption[];
   eq: Equalizer;
 }) {
+  const t = useStrings();
   return (
     <Menu.Root side="top" align="end">
       <Menu.Trigger
         render={(props) => (
-          <IconButton {...(props as IconButtonProps)} color="inherit" className="minami-btn" aria-label="Ayarlar">
+          <IconButton {...(props as IconButtonProps)} color="inherit" className="minami-btn" aria-label={t.settings}>
             <MdSettings />
           </IconButton>
         )}
@@ -259,18 +263,18 @@ export function SettingsMenu({ hasSubtitles, subtitle, onSubtitle, player, onPla
       <Menu.Popup keepMounted className="media-popup media-popup-surface media-menu-popup media-menu-resizable-popup minami-menu">
         <Menu.Content className="media-menu-content">
           {qualities?.length ? (
-            <Choice label="Video Kalitesi" icon={<MdHighQuality />} value={quality} options={qualities.map((q) => [q.url, q.label] as const)} onChange={onQuality} />
+            <Choice label={t.videoQuality} icon={<MdHighQuality />} value={quality} options={qualities.map((q) => [q.url, q.label] as const)} onChange={onQuality} />
           ) : <QualityMenu />}
           <PlaybackRateSubmenu />
-          <Choice label="Görüntü oranı" icon={<MdAspectRatio />} value={player.ratio} options={RATIOS} onChange={(v) => onPlayer({ ratio: v as PlayerPrefs['ratio'] })} />
-          <Choice label="Görüntüyü çevir" icon={<MdFlip />} value={player.flip} options={FLIPS} onChange={(v) => onPlayer({ flip: v as PlayerPrefs['flip'] })} />
+          <Choice label={t.aspectRatio} icon={<MdAspectRatio />} value={player.ratio} options={ratios(t)} onChange={(v) => onPlayer({ ratio: v as PlayerPrefs['ratio'] })} />
+          <Choice label={t.flip} icon={<MdFlip />} value={player.flip} options={flips(t)} onChange={(v) => onPlayer({ flip: v as PlayerPrefs['flip'] })} />
           {hasSubtitles && <SubtitleMenu prefs={subtitle} onChange={onSubtitle} fonts={fonts} />}
           <EqualizerMenu eq={eq} />
           <Menu.Separator className="media-menu-separator" />
-          <Toggle label="MiMiLight" icon={<MdWbSunny />} checked={player.mimiLight} onChange={(mimiLight) => onPlayer({ mimiLight })} />
-          <Toggle label="Oto. jenerik atla" icon={<MdSkipNext />} checked={player.autoSkip} onChange={(autoSkip) => onPlayer({ autoSkip })} />
-          <Toggle label="Oto tam ekran" icon={<MdFullscreen />} checked={player.autoFullscreen} onChange={(autoFullscreen) => onPlayer({ autoFullscreen })} />
-          <Toggle label="Kayan yorumlar" icon={<MdChat />} checked={player.danmaku} onChange={(danmaku) => onPlayer({ danmaku })} />
+          <Toggle label={t.ambientLight} icon={<MdWbSunny />} checked={player.ambientLight} onChange={(ambientLight) => onPlayer({ ambientLight })} />
+          <Toggle label={t.autoSkip} icon={<MdSkipNext />} checked={player.autoSkip} onChange={(autoSkip) => onPlayer({ autoSkip })} />
+          <Toggle label={t.autoFullscreen} icon={<MdFullscreen />} checked={player.autoFullscreen} onChange={(autoFullscreen) => onPlayer({ autoFullscreen })} />
+          <Toggle label={t.danmaku} icon={<MdChat />} checked={player.danmaku} onChange={(danmaku) => onPlayer({ danmaku })} />
         </Menu.Content>
       </Menu.Popup>
     </Menu.Root>

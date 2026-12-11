@@ -7,10 +7,10 @@ const SATURATION = 1.65;
 const BRIGHTNESS = 1.25;
 
 /**
- * MiMiLight: colours the page around the player from the current frame (background, overlay and shadow). A glow drawn
+ * Ambient light: colours the page around the player from the current frame (background, overlay and shadow). A glow drawn
  * inside the player's box would be cut off by a wrapper with `overflow: hidden`.
  */
-export function MimiLight({ video }: { video: HTMLVideoElement | null }) {
+export function AmbientLight({ video }: { video: HTMLVideoElement | null }) {
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function MimiLight({ video }: { video: HTMLVideoElement | null }) {
     const context = canvas.getContext('2d', { willReadFrequently: true });
 
     const overlay = document.createElement('div');
-    overlay.className = 'minami-mimilight-overlay';
+    overlay.className = 'minami-ambient-overlay';
     document.body.appendChild(overlay);
 
     const paint = (rgb: number[]) => {
@@ -32,9 +32,9 @@ export function MimiLight({ video }: { video: HTMLVideoElement | null }) {
         .map((value) => Math.round(Math.max(0, Math.min(255, (average + (value - average) * SATURATION) * BRIGHTNESS))))
         .join(', ');
       const c = (alpha: number) => `rgba(${colour}, ${alpha})`;
-      root.style.setProperty('--minami-mimilight-bg', `radial-gradient(1700px 980px at 50% 12%, ${c(0.58)} 0%, ${c(0.3)} 33%, rgba(8, 10, 14, 0.93) 74%), linear-gradient(180deg, ${c(0.22)} 0%, rgba(8, 10, 14, 0.96) 61%)`);
-      root.classList.add('minami-mimilight-active');
-      document.body.classList.add('minami-mimilight-active');
+      root.style.setProperty('--minami-ambient-bg', `radial-gradient(1700px 980px at 50% 12%, ${c(0.58)} 0%, ${c(0.3)} 33%, rgba(8, 10, 14, 0.93) 74%), linear-gradient(180deg, ${c(0.22)} 0%, rgba(8, 10, 14, 0.96) 61%)`);
+      root.classList.add('minami-ambient-active');
+      document.body.classList.add('minami-ambient-active');
       overlay.style.background = `radial-gradient(1280px 720px at 50% 8%, ${c(0.52)} 0%, ${c(0.22)} 34%, transparent 72%), radial-gradient(1080px 560px at 50% 94%, ${c(0.32)} 0%, transparent 73%)`;
       frame.style.boxShadow = `0 0 110px ${c(0.62)}, 0 0 220px ${c(0.36)}, 0 0 340px ${c(0.2)}`;
       frame.style.transition = 'box-shadow 120ms linear';
@@ -66,9 +66,9 @@ export function MimiLight({ video }: { video: HTMLVideoElement | null }) {
       overlay.remove();
       frame.style.boxShadow = '';
       frame.style.transition = '';
-      root.classList.remove('minami-mimilight-active');
-      document.body.classList.remove('minami-mimilight-active');
-      root.style.removeProperty('--minami-mimilight-bg');
+      root.classList.remove('minami-ambient-active');
+      document.body.classList.remove('minami-ambient-active');
+      root.style.removeProperty('--minami-ambient-bg');
     };
   }, [video]);
 

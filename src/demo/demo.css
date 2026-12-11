@@ -1,3 +1,5 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #0a0a0a; color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; }
 main { max-width: 960px; margin: 0 auto; padding: 16px; position: relative; z-index: 1; }
+main > p button { margin-right: 8px; padding: 4px 12px; border: 1px solid #555; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+main > p button[aria-pressed='true'] { background: #f44336; border-color: #f44336; }

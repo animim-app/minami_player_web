@@ -1,5 +1,6 @@
 'use client';
 
+import { useStrings } from './i18n';
 import CircularProgress from '@mui/material/CircularProgress';
 import { BufferingIndicator } from '@videojs/react';
 import { useEffect, useState } from 'react';
@@ -43,10 +44,11 @@ export function PlayFlash({ video }: { video: HTMLVideoElement | null }) {
 
 /** The loading pill. */
 export function Loading() {
+  const t = useStrings();
   return (
     <BufferingIndicator className="minami-loading">
       <CircularProgress size={18} thickness={5} className="minami-spinner" />
-      <span>Yükleniyor...</span>
+      <span>{t.loading}</span>
     </BufferingIndicator>
   );
 }
@@ -74,6 +76,7 @@ export function useFaded(key: unknown) {
 
 /** Song card for the opening or ending. It fades after a few seconds and returns with the controls. */
 export function ThemeCard({ song, onClose }: { song: ThemeSong; onClose: () => void }) {
+  const t = useStrings();
   const faded = useFaded(song);
 
   return (
@@ -85,9 +88,9 @@ export function ThemeCard({ song, onClose }: { song: ThemeSong; onClose: () => v
         <b>{song.title}</b>
         {song.artist && <small>{song.artist}</small>}
       </span>
-      {song.spotifyUrl && <a className="minami-theme-link minami-spotify" href={song.spotifyUrl} target="_blank" rel="noopener noreferrer" aria-label="Spotify'da aç"><SiSpotify /></a>}
-      {song.youtubeMusicUrl && <a className="minami-theme-link minami-ytmusic" href={song.youtubeMusicUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube Music'te aç"><SiYoutubemusic /></a>}
-      <button type="button" className="minami-theme-link" onClick={onClose} aria-label="Kapat"><MdClose /></button>
+      {song.spotifyUrl && <a className="minami-theme-link minami-spotify" href={song.spotifyUrl} target="_blank" rel="noopener noreferrer" aria-label={t.openSpotify}><SiSpotify /></a>}
+      {song.youtubeMusicUrl && <a className="minami-theme-link minami-ytmusic" href={song.youtubeMusicUrl} target="_blank" rel="noopener noreferrer" aria-label={t.openYoutubeMusic}><SiYoutubemusic /></a>}
+      <button type="button" className="minami-theme-link" onClick={onClose} aria-label={t.close}><MdClose /></button>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 A React video player built on [Video.js 10](https://videojs.org), with ASS subtitles rendered by [JASSUB](https://github.com/ThaUnknown/jassub).
 
-The interface strings are currently in Turkish.
+The interface is available in English and Turkish.
 
 ## Features
 
@@ -13,7 +13,7 @@ The interface strings are currently in Turkish.
 - An optional intro video that plays before the main one
 - Quality, playback speed, aspect ratio and flip
 - Eight-band audio equalizer with presets
-- MiMiLight: ambient light that colours the page from the current frame
+- Ambient Light: colours the page from the current frame
 - Screenshot, picture-in-picture, right-click menu with video info
 - Scrolling timed comments, theme song cards, watch party panel (UI only)
 
@@ -46,6 +46,7 @@ The player uses Material UI components, so wrap it in a dark MUI theme (see [`sr
 | Prop | Purpose |
 | --- | --- |
 | `src`, `qualities` | Video address and optional MP4 renditions |
+| `locale` | `'en'` (default) or `'tr'` |
 | `assUrl` | ASS subtitle file |
 | `introUrl`, `onIntroDone` | Intro video played first |
 | `opening`, `ending`, `onOpeningSkip` | Skippable segments |
@@ -61,11 +62,15 @@ Volume and equalizer settings are saved in `localStorage` by the player itself.
 
 ### Cross-origin media
 
-Screenshots, the equalizer and MiMiLight need the video server to send CORS headers. Without them the video still plays.
+Screenshots, the equalizer and Ambient Light need the video server to send CORS headers. Without them the video still plays.
 
 ### Keyboard
 
 `Space` play/pause (hold for 2x) · `K` play/pause · `←` `→` seek 10 s · `↑` `↓` volume · `M` mute · `F` fullscreen · `I` picture-in-picture · `C` subtitles · `0`–`9` jump to a percentage
+
+## Languages
+
+The strings live in [`src/player/i18n.ts`](src/player/i18n.ts). To add a language, add it there and register its Video.js locale next to the Turkish one in [`src/player/MinamiPlayer.tsx`](src/player/MinamiPlayer.tsx).
 
 ## Fonts
 
