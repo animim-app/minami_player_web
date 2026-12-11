@@ -14,6 +14,7 @@ import {
 } from 'react-icons/md';
 
 import { SeekPreview } from './SeekPreview';
+import { supportsDocumentPip } from './useDocumentPip';
 
 export interface EpisodeInfo {
   title: string;
@@ -114,7 +115,7 @@ const Clock = () => (
 export const StartButton = () => <PlayPause className="minami-start" />;
 
 export function PlayerControls({
-  episode, settings, previewUrl, cors, onWatchParty, onScreenshot,
+  episode, settings, previewUrl, cors, onWatchParty, onScreenshot, documentPip,
 }: {
   previewUrl?: string;
   /** Whether the media is loaded with CORS; the preview has to ask the same way. */
@@ -123,12 +124,16 @@ export function PlayerControls({
   settings: ReactNode;
   onWatchParty?: () => void;
   onScreenshot: () => void;
+  documentPip: { active: boolean; toggle: () => void };
 }) {
   const t = useStrings();
   const fullscreen = usePlayer(selectFullscreen)?.isFullscreen ?? false;
   const started = usePlayer(selectPlayback)?.started ?? false;
   const duration = usePlayer(selectTime)?.duration ?? 0;
-  const pip = <PiPButton render={(props) => <Button {...(props as IconButtonProps)}><MdPictureInPictureAlt /></Button>} />;
+  // Picture-in-picture is for desktops; the window that carries the subtitles is used where the browser has it.
+  const pip = !window.matchMedia('(hover: hover)').matches ? null : supportsDocumentPip() ? (
+    <Button aria-label={documentPip.active ? t.exitPip : t.enterPip} onClick={documentPip.toggle}><MdPictureInPictureAlt /></Button>
+  ) : <PiPButton render={(props) => <Button {...(props as IconButtonProps)}><MdPictureInPictureAlt /></Button>} />;
   const [marker, setMarker] = useState<HTMLDivElement | null>(null);
   const [narrow, setNarrow] = useState(false);
 
@@ -186,7 +191,8 @@ export function PlayerControls({
               {(!app || fullscreen) && <Button aria-label={t.screenshot} onClick={onScreenshot}><MdCameraAlt /></Button>}
               {settings}
               {!fullscreen && pip}
-              <Fullscreen />
+              {/* The small window cannot go fullscreen. */}
+              {!documentPip.active && <Fullscreen />}
             </div>
           </div>
         </div>

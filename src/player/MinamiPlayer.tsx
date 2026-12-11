@@ -6,7 +6,8 @@ import { I18nProvider } from '@videojs/react/i18n';
 import '@videojs/react/i18n/locales/tr/register';
 import { HlsJsVideo } from '@videojs/react/media/hlsjs-video';
 import { Video, VideoPlayer } from '@videojs/react/video';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MdSkipNext } from 'react-icons/md';
 
 import { ASS_FONTS } from './ass/fonts';
@@ -23,6 +24,7 @@ import { Loading, PlayFlash, stopTaps, ThemeCard, useFaded, type ThemeSong } fro
 import { type EpisodeInfo, PlayerControls, StartButton } from './PlayerControls';
 import { type PlayerPrefs, SettingsMenu } from './SettingsMenu';
 import { DEFAULT_PREFS, type SubtitlePrefs, useAssSubtitles } from './useAssSubtitles';
+import { useDocumentPip } from './useDocumentPip';
 import { useEqualizer } from './useEqualizer';
 import { type WatchParty, WatchPanel } from './WatchPanel';
 import './minami.css';
@@ -138,6 +140,14 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
   useEffect(() => {
     if (!introUrl) setIntro(false);
   }, [introUrl]);
+  // The player is drawn into an element of its own, so that it can move to the picture-in-picture window and back.
+  const [host] = useState(() => document.createElement('div'));
+  const home = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    home.current?.appendChild(host);
+    return () => host.remove();
+  }, [host]);
+  const pip = useDocumentPip(host, home);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [time, setTime] = useState(0);
@@ -293,16 +303,17 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
     setQuality(next);
   };
 
-  return (
+  const tree = (
     <div className="minami-videojs" ref={setRoot}>
-      {player.ambientLight && !intro && <AmbientLight video={video} />}
+      {/* The page's glow has nothing to surround while the player is in its own window. */}
+      {player.ambientLight && !intro && !pip.view && <AmbientLight video={video} />}
       <VideoPlayer>
         <StringsContext.Provider value={t}>
         <I18nProvider locale={locale}>
           <Container className="video-skin minami-skin" data-theme="neutral" data-preset="video" data-ratio={player.ratio} data-flip={player.flip}>
             {hls ? <HlsJsVideo key={String(cors)} {...mediaProps} /> : <Video key={String(cors)} {...mediaProps} />}
             {!intro && <Chapters opening={opening} ending={ending} />}
-            <AutoFullscreen enabled={player.autoFullscreen} video={video} />
+            <AutoFullscreen enabled={player.autoFullscreen && !pip.view} video={video} />
             <Loading />
             <PlayFlash video={video} />
             <ErrorDialog />
@@ -321,6 +332,7 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
                 previewUrl={hls ? undefined : (props.qualities?.at(-1)?.url ?? src)}
                 onWatchParty={props.watchParty && (() => setPartyOpen((open) => !open))}
                 onScreenshot={screenshot}
+                documentPip={{ active: Boolean(pip.view), toggle: pip.toggle }}
                 settings={
                   <SettingsMenu
                     hasSubtitles={Boolean(assUrl)}
@@ -338,6 +350,8 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
               />
             )}
             <PlayerInput
+              view={pip.view ?? window}
+              onPip={pip.toggle}
               intro={intro}
               root={root}
               video={video}
@@ -351,6 +365,7 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
               }
             />
             <ContextMenu
+              view={pip.view ?? window}
               root={root}
               video={video}
               ratio={player.ratio}
@@ -376,6 +391,18 @@ export default function MinamiPlayer(props: MinamiPlayerProps) {
         </I18nProvider>
         </StringsContext.Provider>
       </VideoPlayer>
+    </div>
+  );
+
+  return (
+    <div className="minami-home" ref={home}>
+      {pip.view && (
+        <div className="minami-away">
+          <p>{t.inPip}</p>
+          <button type="button" onClick={pip.toggle}>{t.backToPage}</button>
+        </div>
+      )}
+      {createPortal(tree, host)}
     </div>
   );
 }

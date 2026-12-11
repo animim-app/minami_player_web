@@ -394,3 +394,13 @@ a.minami-theme-link { transition: background-color 0.15s; }
   .minami-videojs .minami-row-controls > .minami-group:first-child > .minami-btn:first-child:hover::after,
   .minami-videojs .minami-row-controls .minami-volume:first-child .minami-btn:hover::after { left: 0; translate: none; }
 }
+
+/* Picture-in-picture: the player fills the small window, and the page shows where it went. */
+body.minami-pip { margin: 0; overflow: hidden; background: #000; }
+body.minami-pip .minami-videojs .media-skin { height: 100vh; aspect-ratio: auto; border-radius: 0; }
+.minami-home { position: relative; }
+.minami-away {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 12px; background: #000; color: #fff; font-size: 14px;
+}
+.minami-away button { padding: 6px 14px; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }

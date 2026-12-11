@@ -15,6 +15,8 @@ interface Props {
   flip: PlayerPrefs['flip'];
   onPlayer: (patch: Partial<PlayerPrefs>) => void;
   quality?: string;
+  /** The window the player is in. */
+  view: Window;
 }
 
 function Line<T extends string | number>({ label, value, options, onChange }: {
@@ -119,7 +121,7 @@ function Stats({ video, quality, onClose }: { video: HTMLVideoElement; quality?:
 }
 
 /** The right-click menu: ratio, flip, video info. */
-export function ContextMenu({ root, video, ratio, flip, onPlayer, quality }: Props) {
+export function ContextMenu({ root, video, ratio, flip, onPlayer, quality, view }: Props) {
   const t = useStrings();
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [stats, setStats] = useState(false);
@@ -146,14 +148,14 @@ export function ContextMenu({ root, video, ratio, flip, onPlayer, quality }: Pro
       if (e.key === 'Escape') setAt(null);
     };
     skin.addEventListener('contextmenu', contextmenu);
-    document.addEventListener('pointerdown', pointerdown, true);
+    view.document.addEventListener('pointerdown', pointerdown, true);
     document.addEventListener('keydown', keydown);
     return () => {
       skin.removeEventListener('contextmenu', contextmenu);
-      document.removeEventListener('pointerdown', pointerdown, true);
+      view.document.removeEventListener('pointerdown', pointerdown, true);
       document.removeEventListener('keydown', keydown);
     };
-  }, [root]);
+  }, [root, view]);
 
   // Keeps the menu inside the player.
   useLayoutEffect(() => {

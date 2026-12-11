@@ -34,9 +34,10 @@ export function Row({ className = '', role = 'menuitem', checked, style, onClick
 // The menu cancels every letter in a capturing React handler on its content (its type-ahead), which leaves a field inside
 // it unable to type. Only something above React can get there first, so the key is stopped at the window: the field still
 // receives the text, and neither the menu nor the player's shortcuts see the key. Escape still closes the menu.
-if (typeof window !== 'undefined') {
-  window.addEventListener('keydown', (event) => {
+export function keepFieldKeys(view: Window) {
+  view.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' || event.key === 'Tab') return;
-    if (event.target instanceof Element && event.target.matches('.minami-menu input')) event.stopPropagation();
+    if ((event.target as Element | null)?.matches?.('.minami-menu input')) event.stopPropagation();
   }, true);
 }
+if (typeof window !== 'undefined') keepFieldKeys(window);

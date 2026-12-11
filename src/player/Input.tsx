@@ -1,6 +1,7 @@
 'use client';
 
 import { useStrings } from './i18n';
+import { supportsDocumentPip } from './useDocumentPip';
 import { Gesture, Hotkey, useDoubleTapGesture } from '@videojs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MdPlayArrow } from 'react-icons/md';
@@ -16,7 +17,7 @@ type Side = 'left' | 'right';
 const Chevrons = () => <span className="minami-chevrons"><MdPlayArrow /><MdPlayArrow /><MdPlayArrow /></span>;
 
 /** Plays at 2x while Space or the picture is held down. A short Space press still toggles playback. */
-function useHoldBoost(root: HTMLElement | null, video: HTMLVideoElement | null, enabled: boolean) {
+function useHoldBoost(root: HTMLElement | null, video: HTMLVideoElement | null, view: Window, enabled: boolean) {
   const [boosting, setBoosting] = useState(false);
 
   useEffect(() => {
@@ -87,21 +88,21 @@ function useHoldBoost(root: HTMLElement | null, video: HTMLVideoElement | null, 
     document.addEventListener('keydown', keydown, true);
     document.addEventListener('keyup', keyup, true);
     skin?.addEventListener('pointerdown', pointerdown);
-    window.addEventListener('pointermove', pointermove);
-    window.addEventListener('pointerup', release);
-    window.addEventListener('pointercancel', release);
-    window.addEventListener('blur', blur);
+    view.addEventListener('pointermove', pointermove);
+    view.addEventListener('pointerup', release);
+    view.addEventListener('pointercancel', release);
+    view.addEventListener('blur', blur);
     return () => {
       stop();
       document.removeEventListener('keydown', keydown, true);
       document.removeEventListener('keyup', keyup, true);
       skin?.removeEventListener('pointerdown', pointerdown);
-      window.removeEventListener('pointermove', pointermove);
-      window.removeEventListener('pointerup', release);
-      window.removeEventListener('pointercancel', release);
-      window.removeEventListener('blur', blur);
+      view.removeEventListener('pointermove', pointermove);
+      view.removeEventListener('pointerup', release);
+      view.removeEventListener('pointercancel', release);
+      view.removeEventListener('blur', blur);
     };
-  }, [root, video, enabled]);
+  }, [root, video, view, enabled]);
 
   return boosting;
 }
@@ -134,8 +135,11 @@ function useStepSeek(video: HTMLVideoElement | null, enabled: boolean) {
 }
 
 /** Keys and gestures of the player, with their on-screen feedback. The intro cannot be seeked through. */
-export function PlayerInput({ intro, root, video, onToggleSubtitles }: {
+export function PlayerInput({ intro, root, video, view, onPip, onToggleSubtitles }: {
   intro: boolean; root: HTMLElement | null; video: HTMLVideoElement | null;
+  /** The window the player is in. */
+  view: Window;
+  onPip: () => void;
   /** Absent when the episode has no subtitle file. */
   onToggleSubtitles?: () => void;
 }) {
@@ -153,8 +157,22 @@ export function PlayerInput({ intro, root, video, onToggleSubtitles }: {
     return () => document.removeEventListener('keydown', keydown);
   }, []);
 
+  const togglePip = useRef(onPip);
+  togglePip.current = onPip;
+  useEffect(() => {
+    if (intro) return;
+    const keydown = (e: KeyboardEvent) => {
+      if (!supportsDocumentPip() || e.key.toLowerCase() !== 'i' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"], [role^="menu"], [role="dialog"]')) return;
+      e.preventDefault();
+      togglePip.current();
+    };
+    document.addEventListener('keydown', keydown);
+    return () => document.removeEventListener('keydown', keydown);
+  }, [intro]);
+
   const t = useStrings();
-  const boosting = useHoldBoost(root, video, !intro);
+  const boosting = useHoldBoost(root, video, view, !intro);
   const { ripple, seek, clear } = useStepSeek(video, !intro);
   useDoubleTapGesture(() => seek('left'), { region: 'left', disabled: intro });
   useDoubleTapGesture(() => seek('right'), { region: 'right', disabled: intro });
@@ -172,7 +190,7 @@ export function PlayerInput({ intro, root, video, onToggleSubtitles }: {
       {!intro && (
         <>
           <Hotkey keys="0-9" action="seekToPercent" target="document" />
-          <Hotkey keys="i" action="togglePictureInPicture" target="document" />
+          {!supportsDocumentPip() && <Hotkey keys="i" action="togglePictureInPicture" target="document" />}
         </>
       )}
 

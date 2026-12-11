@@ -14,7 +14,8 @@ The interface is available in English and Turkish.
 - Quality, playback speed, aspect ratio and flip
 - Eight-band audio equalizer with presets
 - Ambient Light: colours the page from the current frame
-- Screenshot, picture-in-picture, right-click menu with video info
+- Screenshot, right-click menu with video info
+- Picture-in-picture on desktop, with subtitles and controls
 - Scrolling timed comments, theme song cards, watch party panel (UI only)
 
 ## Getting started
@@ -102,6 +103,10 @@ Screenshots, the equalizer and Ambient Light need the video server to send CORS 
 - **Mouse:** click to play or pause, double-click the middle for fullscreen, right-click for the player menu and video info
 - **Touch:** tap to show or hide the controls
 - **Both:** double-click or double-tap a side to seek 10 s, press and hold for 2x speed
+
+## Picture-in-picture
+
+On desktop Chrome and Edge the player uses the [Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API): the whole player moves into the small window, so ASS subtitles, controls and shortcuts come with it. The API needs HTTPS or `localhost`. Other desktop browsers fall back to the video's own picture-in-picture, which shows no subtitles. There is no picture-in-picture button on touch devices. See [`src/player/useDocumentPip.ts`](src/player/useDocumentPip.ts).
 
 ## Languages
 
