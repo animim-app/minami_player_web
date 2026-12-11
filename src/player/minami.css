@@ -1,0 +1,396 @@
+/* Minami player on the Video.js neutral theme: the menu keeps the theme's glass surface, the controls follow a mobile
+   app layout. Unlayered, so it wins over the skin's @layer rules. */
+.minami-videojs { position: relative; font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif; }
+
+.minami-videojs .media-skin {
+  --minami-red: #f44336;
+  --media-accent-color: rgb(255 255 255 / 0.14);
+  --media-accent-text-color: #fff;
+  --media-font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; border-radius: 12px; background: #000; color: #fff;
+}
+.minami-videojs .media-skin:fullscreen { border-radius: 0; aspect-ratio: auto; height: 100%; }
+
+/* Tailwind 3 puts its reset (preflight) outside any layer, so it beats the skin's layered rules. Inside the skin, hand
+   the theme's elements back to the layers. Minami's and Material's own parts are left out. */
+.minami-videojs .media-skin :not([class*='minami-'], [class*='Mui'], [class*='Mui'] *, .minami-context *, .minami-stats *, .minami-seek-ripple *, .minami-boost *, input, p, b, small),
+.minami-videojs .media-skin :not([class*='minami-'], [class*='Mui'], [class*='Mui'] *, .minami-context *, .minami-stats *, .minami-seek-ripple *, .minami-boost *, input, p, b, small)::before,
+.minami-videojs .media-skin :not([class*='minami-'], [class*='Mui'], [class*='Mui'] *, .minami-context *, .minami-stats *, .minami-seek-ripple *, .minami-boost *, input, p, b, small)::after {
+  all: revert-layer;
+}
+
+.minami-videojs .media-skin video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.minami-videojs .media-skin[data-ratio='4:3'] video, .minami-videojs .media-skin[data-ratio='16:9'] video {
+  right: 0; left: 0; margin: auto; width: auto; max-width: 100%; object-fit: fill; aspect-ratio: 16 / 9;
+}
+.minami-videojs .media-skin[data-ratio='4:3'] video { aspect-ratio: 4 / 3; }
+.minami-videojs .media-skin[data-flip='horizontal'] video { transform: scaleX(-1); }
+.minami-videojs .media-skin[data-flip='vertical'] video { transform: scaleY(-1); }
+
+/* JASSUB places its canvas from the offset between its wrapper and the video. Pinned over the video, that offset does
+   not change when the skin's layout does. */
+.minami-videojs .media-skin .JASSUB { position: absolute !important; inset: 0; pointer-events: none; }
+
+/* MiMiLight colours the page, not the player; see MimiLight.tsx. */
+.minami-mimilight-overlay { position: fixed; inset: 0; z-index: 0; opacity: 0.78; pointer-events: none; }
+html.minami-mimilight-active {
+  background-color: #080a0e !important; background-image: var(--minami-mimilight-bg) !important;
+  background-attachment: fixed !important; background-size: cover !important; transition: background-image 180ms linear;
+}
+body.minami-mimilight-active { background: transparent !important; }
+
+/* ---- Controls ---- */
+.minami-controls, .minami-backdrop, .minami-controls-content { position: absolute; inset: 0; }
+.minami-controls { z-index: 30; pointer-events: none; }
+.minami-backdrop, .minami-controls-content { transition: opacity 0.25s; }
+.minami-backdrop:not([data-visible]), .minami-controls-content:not([data-visible]) { opacity: 0; }
+.minami-controls-content[data-visible] :is(button, .minami-seek, .minami-volume) { pointer-events: auto; }
+.minami-web .minami-backdrop { background: linear-gradient(transparent 65%, rgb(0 0 0 / 0.75)); }
+.minami-app .minami-backdrop { background: linear-gradient(rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.25) 30% 65%, rgb(0 0 0 / 0.75)); }
+.minami-controls-content { display: flex; flex-direction: column; justify-content: space-between; }
+
+.minami-btn.MuiIconButton-root { padding: 7px; font-size: 24px; }
+.minami-btn.MuiIconButton-root.Mui-disabled { color: rgb(255 255 255 / 0.35); }
+.minami-btn[data-availability='unsupported'] { display: none; }
+@media (hover: hover) { .minami-btn.MuiIconButton-root:hover { background: rgb(255 255 255 / 0.14); } }
+.minami-btn.Mui-focusVisible { outline: 2px solid #fff; outline-offset: -2px; }
+
+.minami-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 40px; text-shadow: 0 1px 4px rgb(0 0 0 / 0.8); }
+.minami-title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
+.minami-subtitle { margin: 4px 0 0; font-size: 16px; color: rgb(255 255 255 / 0.7); }
+.minami-fansub { display: flex; align-items: center; gap: 14px; text-align: right; }
+.minami-fansub-name { margin: 0; font-size: 18px; font-weight: 600; }
+/* Credits can be a long list, often one role per line; they stay in a narrow column over the picture. */
+.minami-credits { max-width: min(420px, 40vw); margin-left: auto; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.minami-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid rgb(255 255 255 / 0.25); }
+
+.minami-center {
+  position: absolute; top: 50%; left: 0; right: 0; translate: 0 -50%;
+  display: flex; justify-content: center; align-items: center;
+}
+.minami-btn.minami-start.MuiIconButton-root { width: 68px; height: 68px; font-size: 44px; background: rgb(255 255 255 / 0.85); color: #222; }
+
+.minami-bottom { display: flex; flex-direction: column; padding: 0 12px 6px; }
+.minami-app .minami-bottom { flex-direction: column-reverse; padding: 0 32px 14px; }
+.minami-row-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.minami-group { display: flex; align-items: center; gap: 4px; }
+.minami-app .minami-group { gap: 10px; }
+.minami-app .minami-row-controls .minami-btn.MuiIconButton-root { font-size: 30px; }
+.minami-time { display: flex; gap: 4px; padding: 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.minami-app .minami-time { font-size: 17px; }
+
+.minami-volume { display: flex; align-items: center; }
+.minami-volume-slider.MuiSlider-root { width: 0; margin: 0; opacity: 0; color: #fff; transition: width 0.2s, opacity 0.2s, margin 0.2s; }
+.minami-volume:hover .minami-volume-slider, .minami-volume:focus-within .minami-volume-slider { width: 72px; margin: 0 8px; opacity: 1; }
+@media (hover: none) { .minami-volume-slider.MuiSlider-root { display: none; } }
+
+/* Phone-sized player. */
+.minami-narrow .minami-bottom { padding: 0 8px 4px; }
+.minami-narrow .minami-row-controls .minami-btn.MuiIconButton-root { padding: 5px; font-size: 22px; }
+.minami-narrow .minami-group { gap: 2px; }
+.minami-narrow .minami-time { font-size: 13px; }
+
+/* Seek bar: red, split at chapters, theme songs in pink. */
+.minami-seek { position: relative; display: flex; align-items: center; height: 20px; margin: 0 6px; cursor: pointer; touch-action: none; }
+.minami-seek-chapters { position: relative; width: 100%; height: 4px; }
+.minami-seek-chapter {
+  position: absolute; top: 0; bottom: 0;
+  left: var(--media-slider-chapter-start, 0%);
+  width: max(0px, calc(var(--media-slider-chapter-width, 100%) - 3px));
+}
+.minami-seek-track { position: relative; height: 100%; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 0.28); }
+.minami-seek:hover .minami-seek-chapters { height: 6px; }
+.minami-seek-buffer, .minami-seek-fill { position: absolute; top: 0; bottom: 0; left: 0; }
+.minami-seek-buffer { width: var(--media-slider-chapter-buffer, 0%); background: rgb(255 255 255 / 0.45); }
+.minami-seek-fill { width: var(--media-slider-chapter-fill, 0%); background: var(--minami-red); }
+.minami-seek-theme .minami-seek-track { background: rgb(233 30 99 / 0.55); }
+.minami-seek-theme .minami-seek-fill { background: #e91e63; }
+.minami-seek-thumb {
+  position: absolute; left: var(--media-slider-fill, 0%); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: var(--minami-red);
+}
+.minami-seek-preview {
+  bottom: 24px; display: flex;
+  flex-direction: column; align-items: center; padding: 4px 8px; border-radius: 8px; background: rgb(0 0 0 / 0.8);
+  font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none;
+}
+.minami-seek-preview-wide { padding: 4px; }
+.minami-videojs .media-skin video.minami-seek-frame {
+  position: static; display: block; width: 160px; height: 90px; margin-bottom: 2px; border-radius: 5px; background: #000; transform: none;
+}
+.minami-videojs .media-skin:has(.minami-narrow) video.minami-seek-frame { width: 112px; height: 63px; }
+.minami-seek:hover .minami-seek-preview, .minami-seek[data-dragging] .minami-seek-preview { opacity: 1; }
+
+/* ---- Settings menu additions on top of the neutral menu ---- */
+.minami-videojs .media-menu-popup.minami-menu { pointer-events: auto; z-index: 60; min-width: 260px; max-height: min(420px, 65vh); overflow-y: auto; }
+.minami-videojs .minami-menu .media-menu-content { max-height: min(404px, calc(65vh - 16px)); }
+.minami-menu-icon { display: inline-flex; font-size: 17px; margin-right: 2px; }
+.minami-toggle-label { flex: 1; }
+.minami-switch { position: relative; flex: none; width: 30px; height: 16px; border-radius: 8px; background: rgb(255 255 255 / 0.25); }
+.minami-switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; transition: translate 0.15s;
+}
+.minami-switch[data-on] { background: var(--minami-red); }
+.minami-switch[data-on]::after { translate: 14px 0; }
+.minami-videojs .minami-search {
+  box-sizing: border-box; width: 100%; margin-bottom: 4px; padding: 6px 10px; border-radius: 8px; font: inherit; outline: none;
+  border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.08); color: inherit;
+}
+.minami-color, .minami-band { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; }
+.minami-color { justify-content: space-between; }
+.minami-videojs .minami-color input { width: 36px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.minami-band span { width: 52px; }
+.minami-videojs .minami-band input { flex: 1; min-width: 0; accent-color: var(--minami-red); }
+.minami-band em { width: 44px; font-style: normal; text-align: right; opacity: 0.7; font-variant-numeric: tabular-nums; }
+
+.minami-picker { display: flex; flex-direction: column; gap: 4px; }
+.minami-tabs { display: flex; gap: 6px; padding: 2px 4px; }
+.minami-tab { flex: 1; padding: 6px; border: 0; border-radius: 6px; background: transparent; color: rgb(255 255 255 / 0.6); font: inherit; cursor: pointer; }
+.minami-tab[aria-pressed='true'] { background: rgb(255 255 255 / 0.12); color: #fff; }
+.minami-swatch { margin: 4px 8px; padding: 8px; border: 1px solid rgb(255 255 255 / 0.15); border-radius: 6px; font: 500 11px monospace; text-align: center; }
+
+/* ---- Overlays ---- */
+.minami-skip {
+  position: absolute; right: 20px; bottom: 84px; z-index: 40;
+  height: 32px; padding: 0 12px; border: 0; border-radius: 4px; cursor: pointer;
+  background: rgb(229 57 53 / 0.9); color: #fff; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap;
+  animation: minami-pulse 2s infinite; transition: opacity 0.28s, visibility 0.28s;
+}
+@keyframes minami-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(229 57 53 / 0.7); }
+  70% { box-shadow: 0 0 0 8px rgb(229 57 53 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(229 57 53 / 0); }
+}
+.minami-danmaku {
+  position: absolute; left: 100%; z-index: 25; margin: 0; padding: 4px 12px; border-radius: 16px; white-space: nowrap;
+  background: rgb(0 0 0 / 0.55); font-size: 14px; pointer-events: none; animation: minami-danmaku 8s linear forwards;
+}
+.minami-danmaku b { color: #ff8a80; }
+@keyframes minami-danmaku { to { left: 0; translate: -100% 0; } }
+.minami-error {
+  position: absolute; left: 12px; top: 12px; z-index: 40; margin: 0; padding: 6px 10px;
+  border-radius: 8px; background: rgb(0 0 0 / 0.8); color: #ff8a80; font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .minami-skip { animation: none; }
+  .minami-backdrop, .minami-controls-content, .minami-volume-slider.MuiSlider-root { transition: none; }
+}
+
+.minami-videojs .media-skin:has(.minami-app) .minami-skip { right: 32px; bottom: 100px; }
+.minami-videojs .media-skin:has(.minami-narrow) .minami-skip { top: 8px; right: 8px; bottom: auto; height: 28px; padding: 0 10px; font-size: 11px; }
+.minami-intro-skip {
+  position: absolute; top: 12px; right: 12px; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 8px 16px;
+  border: 0; border-radius: 20px; background: rgb(0 0 0 / 0.6); color: #fff; font: 700 13px/1.3 system-ui, sans-serif; cursor: pointer;
+}
+.minami-intro-start { position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 35; }
+
+.minami-flash {
+  position: absolute; top: 50%; left: 50%; z-index: 45; display: grid; place-items: center; width: 80px; height: 80px;
+  margin: -40px 0 0 -40px; border-radius: 50%; background: rgb(0 0 0 / 0.55); font-size: 48px; pointer-events: none;
+  animation: minami-flash 0.6s ease-out forwards;
+}
+@keyframes minami-flash { from { opacity: 1; scale: 0.6; } 40% { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.4; } }
+
+.minami-videojs .minami-loading {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 35; display: none; align-items: center; gap: 10px;
+  padding: 10px 14px; border: 1px solid rgb(255 255 255 / 0.24); border-radius: 18px; background: rgb(0 0 0 / 0.62);
+  font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none;
+}
+.minami-videojs .minami-loading[data-visible] { display: flex; }
+.minami-spinner.MuiCircularProgress-root { color: #f44336; }
+.minami-videojs .media-skin:has(.minami-loading[data-visible]) :is(.minami-center, .minami-flash) { visibility: hidden; }
+
+.minami-theme {
+  position: absolute; left: 16px; bottom: 76px; z-index: 40; display: flex; align-items: center; gap: 10px; max-width: min(440px, 70%);
+  padding: 8px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 14px; background: rgb(16 19 27 / 0.76);
+  backdrop-filter: blur(16px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.45); transition: opacity 0.28s, visibility 0.28s;
+}
+.minami-videojs .media-skin:has(.minami-app) .minami-theme { left: 32px; bottom: 100px; }
+.minami-videojs .media-skin:has(.minami-narrow) .minami-theme { top: 8px; left: 8px; bottom: auto; max-width: 60%; gap: 6px; padding: 5px; }
+/* The song card and the skip button leave after a while and come back with the controls. */
+.minami-videojs .minami-faded { opacity: 0; visibility: hidden; }
+.minami-videojs .media-skin:has(.minami-controls-content[data-visible]) .minami-faded { opacity: 1; visibility: visible; }
+.minami-theme-cover {
+  display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 9px; object-fit: cover;
+  background: rgb(255 255 255 / 0.12); font-size: 20px;
+}
+.minami-theme-text { display: flex; flex-direction: column; min-width: 0; }
+.minami-theme-text b, .minami-theme-text small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.minami-theme-text b { font-size: 14px; }
+.minami-theme-text small { font-size: 12px; color: rgb(255 255 255 / 0.78); }
+.minami-theme-link {
+  display: grid; flex: none; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  background: rgb(255 255 255 / 0.14); color: #fff; font-size: 15px; cursor: pointer;
+}
+.minami-videojs .media-skin:has(.minami-narrow) :is(.minami-theme-cover, a.minami-theme-link) { display: none; }
+
+.minami-shade { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / 0.5); }
+.minami-party {
+  display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; width: min(360px, 100%); max-height: 100%;
+  overflow-y: auto; padding: 16px; background: rgb(17 17 17 / 0.97); border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 16px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.55); animation: minami-pop 0.18s ease-out;
+}
+@keyframes minami-pop { from { opacity: 0; scale: 0.94; } }
+.minami-videojs .media-skin:has(.minami-noparty) .minami-shade { display: none; }
+.minami-party-head { display: flex; justify-content: space-between; align-items: center; }
+.minami-party-title { margin: 0; font-size: 18px; font-weight: 700; }
+.minami-party-subtitle { margin: 0; font-size: 14px; font-weight: 700; }
+.minami-party-note { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.65); }
+.minami-party-code { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 12px; font-size: 13px; }
+.minami-party-people { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.minami-party-person { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 11px; text-align: center; }
+.minami-party-person small { display: flex; align-items: center; gap: 2px; color: rgb(255 255 255 / 0.55); }
+.minami-party .MuiOutlinedInput-root, .minami-party .MuiInputLabel-root { color: #fff; }
+.minami-party .MuiOutlinedInput-notchedOutline { border-color: rgb(255 255 255 / 0.3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .minami-flash { animation-name: minami-fade; }
+  .minami-theme { transition: none; }
+}
+@keyframes minami-fade { to { opacity: 0; } }
+
+/* The chosen option of a subtitle page. */
+.minami-videojs .minami-menu .minami-option[aria-checked='true']::after { content: '\2713'; margin-left: auto; }
+.minami-party .MuiButton-root { text-transform: none; }
+
+/* Rows of the subtitle pages are not menu items, so they carry their own hover and focus. */
+.minami-videojs .minami-menu .minami-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; min-height: 32px;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer; user-select: none; outline: none;
+}
+.minami-videojs .minami-menu :is(.minami-row, .minami-option, .minami-toggle, .media-menu-trigger-item, .media-menu-back-item) { transition: background-color 0.12s; }
+/* One highlight only: the pointer's row, or the keyboard's. The theme also slides a highlight to the last item used, which
+   stayed behind on a toggle while the pointer was elsewhere. */
+.minami-videojs .minami-menu :is(.media-menu-content, .media-menu-radio-group)::before { display: none; }
+.minami-videojs .minami-menu :is(.minami-row, .minami-option, .minami-toggle, .media-menu-trigger-item, .media-menu-back-item, .media-menu-radio-item)[data-highlighted] { background-color: transparent; }
+.minami-videojs .minami-menu :is(.minami-row, .minami-option, .minami-toggle, .media-menu-trigger-item, .media-menu-back-item, .media-menu-radio-item):is(:hover, :focus-visible),
+.minami-tab:hover { background-color: rgb(255 255 255 / 0.14); }
+.minami-videojs .minami-menu :is(.minami-row, .minami-option, .minami-toggle):active { background: rgb(255 255 255 / 0.24); }
+.minami-videojs .minami-menu .minami-row[aria-checked='true'] { background: rgb(244 67 54 / 0.22); }
+.minami-fonts { flex: none; height: 256px; max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; contain: strict; }
+.minami-fonts .minami-row span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.minami-empty { margin: 0; padding: 8px; font-size: 13px; opacity: 0.7; }
+
+/* ---- Right-click menu and video information ---- */
+.minami-videojs .media-skin { -webkit-touch-callout: none; user-select: none; }
+.minami-context {
+  position: absolute; z-index: 56; min-width: 220px; max-width: calc(100% - 16px); padding: 4px 0; border-radius: 6px;
+  background: rgb(10 10 10 / 0.92); font-size: 13px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+.minami-context-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px 14px; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+.minami-context-line > span { margin-right: 6px; font-weight: 600; }
+.minami-context button { padding: 5px 7px; border: 0; border-radius: 4px; background: none; color: #fff; font: inherit; cursor: pointer; }
+.minami-context button[aria-pressed='true'] { color: #f44336; font-weight: 600; }
+.minami-context button:hover, .minami-context button:focus-visible { background: rgb(255 255 255 / 0.14); }
+.minami-context .minami-context-item { display: block; width: 100%; padding: 9px 14px; border-radius: 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); text-align: left; font-weight: 600; }
+.minami-context .minami-context-item:last-child { border-bottom: 0; }
+
+.minami-stats {
+  position: absolute; top: 8px; left: 8px; z-index: 55; max-width: calc(100% - 16px); max-height: calc(100% - 16px);
+  overflow: auto; padding: 8px 10px; border-radius: 6px; background: rgb(20 20 20 / 0.86); font: 11px/1.5 ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.minami-stats dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; margin: 0; }
+.minami-stats dt { text-align: right; font-weight: 700; }
+.minami-stats dd { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; white-space: nowrap; }
+.minami-stats dd > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.minami-stats-bar { flex: none; width: 90px; height: 8px; background: rgb(255 255 255 / 0.12); }
+.minami-stats-bar i { display: block; height: 100%; transition: width 0.4s; }
+.minami-stats-close { float: right; margin: -4px -4px 0 8px; padding: 2px 6px; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+.minami-videojs .media-skin:has(.minami-narrow) .minami-stats { font-size: 9px; }
+.minami-videojs .media-skin:has(.minami-narrow) .minami-stats-bar { width: 50px; }
+
+/* ---- 10 second seek and 2x hold ---- */
+.minami-seek-ripple {
+  position: absolute; top: 0; bottom: 0; z-index: 34; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; width: 38%; pointer-events: none; font-size: 13px; font-weight: 600;
+  background: rgb(255 255 255 / 0.14); animation: minami-ripple 0.7s ease-out forwards;
+}
+.minami-seek-ripple-left { left: 0; border-radius: 0 50% 50% 0 / 0 50% 50% 0; }
+.minami-seek-ripple-right { right: 0; border-radius: 50% 0 0 50% / 50% 0 0 50%; }
+.minami-chevrons { display: flex; font-size: 30px; }
+.minami-chevrons svg { margin: 0 -7px; animation: minami-chevron 0.7s ease-in-out infinite; }
+.minami-chevrons svg:nth-child(2) { animation-delay: 0.12s; }
+.minami-chevrons svg:nth-child(3) { animation-delay: 0.24s; }
+.minami-seek-ripple-left .minami-chevrons { flex-direction: row-reverse; }
+.minami-seek-ripple-left .minami-chevrons svg { rotate: 180deg; }
+@keyframes minami-ripple { 0% { opacity: 0; } 15%, 65% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes minami-chevron { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.minami-boost {
+  position: absolute; top: 16px; left: 50%; translate: -50% 0; z-index: 46; display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 20px; background: rgb(0 0 0 / 0.7); font-size: 12px; font-weight: 700; white-space: nowrap;
+  pointer-events: none; animation: minami-boost-in 0.18s ease-out;
+}
+.minami-boost .minami-chevrons { font-size: 18px; }
+.minami-boost .minami-chevrons svg { margin: 0 -5px; }
+.minami-videojs .media-skin:fullscreen .minami-boost { top: 40px; }
+@keyframes minami-boost-in { from { opacity: 0; translate: -50% -8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .minami-chevrons svg, .minami-party, .minami-boost { animation: none; }
+}
+/* The popup measures itself by the full length of the font list, so the font page states its own height. */
+.minami-videojs .media-menu-popup.minami-menu:has(.minami-fonts) { height: min(352px, 65vh) !important; }
+.minami-party .MuiButton-root.Mui-disabled { color: rgb(255 255 255 / 0.4); border-color: rgb(255 255 255 / 0.18); }
+.minami-party .MuiButton-root { flex: none; }
+
+/* Fullscreen: blurring a full-size video behind the menu and animating its size and blur on every page stutters. */
+.minami-videojs .minami-fullscreen .minami-menu { background: rgb(22 22 26 / 0.97); backdrop-filter: none; transition: opacity 0.1s; filter: none; }
+.minami-videojs .minami-fullscreen .minami-menu .media-menu-content { transition: translate 0.12s ease-out; filter: none; }
+.minami-videojs .minami-fullscreen .minami-menu *, .minami-videojs .minami-fullscreen .minami-menu::before,
+.minami-videojs .minami-fullscreen .minami-menu::after { backdrop-filter: none; text-shadow: none; }
+.minami-videojs .minami-fullscreen .minami-menu svg { filter: none; }
+
+/* ---- Sizes in fullscreen ----
+   The theme enlarges only its own text on big screens, which left it larger than the boxes around it. Its scale stays at 1
+   and everything over the video grows together by one factor instead. The settings menu sits inside the controls, so it
+   follows them. */
+.minami-videojs .media-skin { --media-scale: 1; --minami-zoom: 1; }
+@media (min-width: 1280px) {
+  .minami-videojs .media-skin:fullscreen, .minami-videojs .media-skin:has(.minami-fullscreen) { --minami-zoom: 1.2; }
+}
+@media (min-width: 1800px) {
+  .minami-videojs .media-skin:fullscreen, .minami-videojs .media-skin:has(.minami-fullscreen) { --minami-zoom: 1.4; }
+}
+.minami-videojs .media-skin :is(.minami-controls-content, .minami-theme, .minami-skip, .minami-intro-skip, .minami-shade,
+  .minami-context, .minami-stats, .minami-boost, .minami-loading, .minami-flash, .minami-danmaku, .minami-error),
+.minami-videojs .media-skin .minami-seek-ripple > * { zoom: var(--minami-zoom); }
+.minami-videojs .minami-fullscreen .minami-title { font-size: 22px; }
+.minami-videojs .minami-fullscreen .minami-subtitle { font-size: 14px; }
+.minami-videojs .minami-fullscreen .minami-fansub-name { font-size: 15px; }
+.minami-videojs .minami-fullscreen .minami-avatar { width: 40px; height: 40px; }
+/* The menu measures itself on screen, so under zoom it came out taller than its rows. It is taken out of the zoom and
+   sized through the theme's own spacing and text size instead. */
+.minami-videojs .minami-fullscreen .media-menu-popup.minami-menu {
+  zoom: calc(1 / var(--minami-zoom)); --media-spacing: calc(4px * var(--minami-zoom)); font-size: calc(13px * var(--minami-zoom));
+  min-width: calc(260px * var(--minami-zoom)); max-height: min(calc(420px * var(--minami-zoom)), 70vh);
+}
+.minami-videojs .minami-fullscreen .minami-menu .media-menu-content { max-height: min(calc(404px * var(--minami-zoom)), calc(70vh - 16px)); }
+.minami-videojs .minami-fullscreen .media-menu-popup.minami-menu:has(.minami-fonts) { height: min(calc(340px * var(--minami-zoom)), 70vh) !important; }
+.minami-videojs .minami-fullscreen .minami-menu :is(.minami-switch, .minami-menu-icon, .minami-search, .minami-fonts, .minami-picker, .minami-band) { zoom: var(--minami-zoom); }
+.minami-videojs .minami-fullscreen .minami-time { font-size: 15px; }
+
+a.minami-theme-link { transition: background-color 0.15s; }
+.minami-videojs a.minami-spotify:is(:hover, :focus-visible) { background: #1db954; }
+.minami-videojs a.minami-ytmusic:is(:hover, :focus-visible) { background: #f00; }
+/* The zoomed parts start from the base sizes again, or they would be enlarged twice. */
+.minami-videojs .minami-fullscreen .minami-menu :is(.minami-search, .minami-fonts, .minami-picker, .minami-band) { font-size: 13px; --media-spacing: 4px; }
+
+/* The thumb's halo comes from MUI's primary colour, which is blue. */
+.minami-videojs .minami-volume-slider .MuiSlider-thumb:is(:hover, .Mui-focusVisible) { box-shadow: 0 0 0 8px rgb(244 67 54 / 0.32); }
+.minami-videojs .minami-volume-slider .MuiSlider-thumb.Mui-active { box-shadow: 0 0 0 14px rgb(244 67 54 / 0.32); }
+.minami-videojs .minami-notice { color: #fff; }
+.minami-videojs .minami-fullscreen .minami-error { top: 104px; left: 40px; }
+
+/* Button names on hover. Drawn in CSS from the label, so they also work in fullscreen and under its zoom. */
+@media (hover: hover) {
+  .minami-videojs .minami-controls .minami-btn[aria-label]:not([aria-expanded='true']):hover::after {
+    content: attr(aria-label); position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 5;
+    padding: 4px 8px; border-radius: 6px; background: rgb(20 20 24 / 0.92); color: #fff; white-space: nowrap;
+    font-size: 12px; font-weight: 500; line-height: 1.4; text-shadow: none; pointer-events: none;
+  }
+  /* The buttons at the two ends keep their names inside the picture. */
+  .minami-videojs .minami-row-controls > .minami-group:last-child > .minami-btn:last-child:hover::after { left: auto; right: 0; translate: none; }
+  .minami-videojs .minami-row-controls > .minami-group:first-child > .minami-btn:first-child:hover::after,
+  .minami-videojs .minami-row-controls .minami-volume:first-child .minami-btn:hover::after { left: 0; translate: none; }
+}
